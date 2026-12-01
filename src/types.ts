@@ -11,7 +11,8 @@ export type MeavoAppKey =
   | "requests"
   | "stock"
   | "inventory"
-  | "showroom";
+  | "showroom"
+  | "simulator";
 
 export type NavLink = {
   href: string;
