@@ -17,6 +17,7 @@ export const APP_FALLBACK_LABELS: Record<MeavoAppKey, string> = {
   inventory: "Inventory",
   showroom: "Showroom",
   simulator: "Simulator",
+  depot: "Depot",
 };
 
 export const MEAVO_APP_HOSTS = new Set([
@@ -34,6 +35,7 @@ export const MEAVO_APP_HOSTS = new Set([
   "inventory.meavo.app",
   "showroom.meavo.app",
   "simulator.meavo.app",
+  "depot.meavo.app",
   "localhost",
 ]);
 
@@ -52,6 +54,7 @@ export function isMeavoAppKey(value: string | undefined): value is MeavoAppKey {
     value === "stock" ||
     value === "inventory" ||
     value === "showroom" ||
-    value === "simulator"
+    value === "simulator" ||
+    value === "depot"
   );
 }
