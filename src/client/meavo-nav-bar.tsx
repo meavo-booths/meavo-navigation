@@ -33,7 +33,7 @@ function UserProfileBlock({
 }) {
   const avatar = <UserAvatar name={userName} email={userEmail} image={userImage} size="sm" />;
   const textBlock = (
-    <div className={`min-w-0 ${textAlign === "right" ? "max-w-[12rem] truncate text-right" : ""}`}>
+    <div className={`min-w-0 ${textAlign === "right" ? "hidden max-w-[12rem] truncate text-right xl:block" : ""}`}>
       <p className="truncate text-sm font-medium text-foreground group-hover:text-ink-brand-700">{displayName}</p>
       {userEmail && (
         <p
@@ -74,7 +74,7 @@ function SignOutButton({ className = "" }: { className?: string }) {
   return (
     <button
       type="submit"
-      className={`inline-flex items-center justify-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-label transition hover:bg-surface-muted disabled:opacity-50 ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-label transition hover:bg-surface-muted disabled:opacity-50 ${className}`}
     >
       Sign out
     </button>
@@ -171,11 +171,11 @@ export function MeavoNavBar({
           </div>
         </div>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-          {renderLinks("rounded-lg px-3 py-2 text-sm font-medium transition")}
+        <nav className="hidden min-w-0 items-center gap-1 lg:flex" aria-label="Main">
+          {renderLinks("whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition")}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           {notifications && <NotificationBell notifications={notifications} />}
           <AppearanceSelector />
           <UserProfileBlock
