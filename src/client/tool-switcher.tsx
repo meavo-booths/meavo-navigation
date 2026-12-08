@@ -1,8 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import { resolveNavLabels, type MeavoNavLabels, type MeavoNavLocale } from "../nav-labels";
 import type { ToolSwitcherState } from "../types";
 import { navigateToTool } from "./tool-navigation";
 
-export function ToolSwitcher({ currentId, options }: ToolSwitcherState) {
+export function ToolSwitcher({
+  currentId,
+  options,
+  locale,
+  labels: labelOverrides,
+}: ToolSwitcherState & {
+  /** Language of the switcher's own text. Defaults to English. */
+  locale?: MeavoNavLocale;
+  /** Replaces individual labels of the chosen `locale`. */
+  labels?: Partial<MeavoNavLabels>;
+}) {
+  const labels = resolveNavLabels(locale, labelOverrides);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const current = options.find((option) => option.id === currentId) ?? options[0];
@@ -31,7 +43,7 @@ export function ToolSwitcher({ currentId, options }: ToolSwitcherState) {
   if (!current || options.length <= 1) {
     return (
       <span className="max-w-[12rem] truncate text-sm font-semibold text-foreground">
-        {current?.name ?? "Tools"}
+        {current?.name ?? labels.tools}
       </span>
     );
   }
@@ -78,7 +90,7 @@ export function ToolSwitcher({ currentId, options }: ToolSwitcherState) {
                   }}
                 >
                   <span className="truncate">{option.name}</span>
-                  {selected && <span className="ml-2 text-xs text-ink-brand-700">Current</span>}
+                  {selected && <span className="ml-2 text-xs text-ink-brand-700">{labels.currentTool}</span>}
                 </button>
               </li>
             );

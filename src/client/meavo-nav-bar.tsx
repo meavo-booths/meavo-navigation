@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { isExternalHref, resolveProfileUrl } from "../gateway-url";
+import { resolveNavLabels, type MeavoNavLabels, type MeavoNavLocale } from "../nav-labels";
 import type { NavLink, NotificationsState, ToolSwitcherState } from "../types";
 import { NotificationBell } from "./notification-bell";
 import { ToolSwitcher } from "./tool-switcher";
@@ -23,6 +24,7 @@ function UserProfileBlock({
   userEmail,
   userImage,
   textAlign = "left",
+  openProfileLabel,
 }: {
   profileHref: string | null;
   displayName: string;
@@ -30,6 +32,7 @@ function UserProfileBlock({
   userEmail: string | null | undefined;
   userImage?: string | null;
   textAlign?: "left" | "right";
+  openProfileLabel: string;
 }) {
   const avatar = <UserAvatar name={userName} email={userEmail} image={userImage} size="sm" />;
   const textBlock = (
@@ -61,7 +64,7 @@ function UserProfileBlock({
       href={profileHref}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Open profile on Gateway"
+      aria-label={openProfileLabel}
       className="group flex touch-manipulation items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-line-brand-100"
     >
       {avatar}
@@ -70,13 +73,13 @@ function UserProfileBlock({
   );
 }
 
-function SignOutButton({ className = "" }: { className?: string }) {
+function SignOutButton({ label, className = "" }: { label: string; className?: string }) {
   return (
     <button
       type="submit"
       className={`inline-flex items-center justify-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-label transition hover:bg-surface-muted disabled:opacity-50 ${className}`}
     >
-      Sign out
+      {label}
     </button>
   );
 }
@@ -91,6 +94,8 @@ export function MeavoNavBar({
   signOutAction,
   notifications,
   isActiveLink = defaultIsActive,
+  locale,
+  labels: labelOverrides,
 }: {
   links: NavLink[];
   logoHref: string;
@@ -102,6 +107,10 @@ export function MeavoNavBar({
   /** When provided, renders the cross-app notification bell. */
   notifications?: NotificationsState;
   isActiveLink?: (pathname: string, href: string) => boolean;
+  /** Language of the header's own text (sign out, menus, bell, appearance). Defaults to English. */
+  locale?: MeavoNavLocale;
+  /** Replaces individual labels of the chosen `locale`. */
+  labels?: Partial<MeavoNavLabels>;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -117,7 +126,8 @@ export function MeavoNavBar({
     };
   }, [open]);
 
-  const displayName = userName ?? userEmail ?? "Account";
+  const labels = resolveNavLabels(locale, labelOverrides);
+  const displayName = userName ?? userEmail ?? labels.account;
   const gatewayUrl = toolSwitcher.options.find((option) => option.id === "gateway")?.url;
   const profileHref = gatewayUrl ? resolveProfileUrl(gatewayUrl) : null;
 
@@ -167,17 +177,17 @@ export function MeavoNavBar({
             </Link>
           )}
           <div className="shrink-0">
-            <ToolSwitcher currentId={toolSwitcher.currentId} options={toolSwitcher.options} />
+            <ToolSwitcher currentId={toolSwitcher.currentId} options={toolSwitcher.options} labels={labels} />
           </div>
         </div>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={labels.mainNavigation}>
           {renderLinks("rounded-lg px-3 py-2 text-sm font-medium transition")}
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          {notifications && <NotificationBell notifications={notifications} />}
-          <AppearanceSelector />
+          {notifications && <NotificationBell notifications={notifications} labels={labels} />}
+          <AppearanceSelector labels={labels} />
           <UserProfileBlock
             profileHref={profileHref}
             displayName={displayName}
@@ -185,20 +195,21 @@ export function MeavoNavBar({
             userEmail={userEmail}
             userImage={userImage}
             textAlign="right"
+            openProfileLabel={labels.openProfile}
           />
           <form action={signOutAction}>
-            <SignOutButton />
+            <SignOutButton label={labels.signOut} />
           </form>
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
-          {notifications && <NotificationBell notifications={notifications} />}
+          {notifications && <NotificationBell notifications={notifications} labels={labels} />}
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-lg p-2 text-secondary hover:bg-surface-hover"
             aria-expanded={open}
             aria-controls="mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? labels.closeMenu : labels.openMenu}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? (
@@ -228,20 +239,21 @@ export function MeavoNavBar({
           open ? "block" : "hidden"
         }`}
       >
-        <nav className="mx-auto max-w-6xl space-y-1 px-3 py-3" aria-label="Mobile">
+        <nav className="mx-auto max-w-6xl space-y-1 px-3 py-3" aria-label={labels.mobileNavigation}>
           {renderLinks("block rounded-lg px-3 py-3 text-sm font-medium text-label")}
         </nav>
         <div className="border-t border-line-soft px-3 py-4">
-          <div className="mb-4"><AppearanceSelector inline /></div>
+          <div className="mb-4"><AppearanceSelector inline labels={labels} /></div>
           <UserProfileBlock
             profileHref={profileHref}
             displayName={displayName}
             userName={userName}
             userEmail={userEmail}
             userImage={userImage}
+            openProfileLabel={labels.openProfile}
           />
           <form action={signOutAction} className="mt-3">
-            <SignOutButton className="w-full" />
+            <SignOutButton label={labels.signOut} className="w-full" />
           </form>
         </div>
       </div>

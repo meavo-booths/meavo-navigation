@@ -1,12 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { formatNavLabel, resolveNavLabels, type MeavoNavLabels, type MeavoNavLocale } from "../nav-labels";
 import type { ThemePreference } from "../theme";
 import { useMeavoTheme } from "./theme-provider";
 
-const options: { value: ThemePreference; label: string }[] = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "System" },
-];
+const preferences: ThemePreference[] = ["light", "dark", "system"];
 
 function AppearanceIcon({ preference }: { preference: ThemePreference }) {
   return (
@@ -16,7 +13,18 @@ function AppearanceIcon({ preference }: { preference: ThemePreference }) {
   );
 }
 
-export function AppearanceSelector({ inline = false }: { inline?: boolean }) {
+export function AppearanceSelector({
+  inline = false,
+  locale,
+  labels: labelOverrides,
+}: {
+  inline?: boolean;
+  /** Language of the selector's text. Defaults to English. */
+  locale?: MeavoNavLocale;
+  /** Replaces individual labels of the chosen `locale`. */
+  labels?: Partial<MeavoNavLabels>;
+}) {
+  const labels = resolveNavLabels(locale, labelOverrides);
   const theme = useMeavoTheme();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -46,20 +54,20 @@ export function AppearanceSelector({ inline = false }: { inline?: boolean }) {
 
   const choices = (
     <fieldset ref={panel} id={id} className="min-w-0">
-      <legend className="mb-2 text-sm font-semibold text-foreground">Appearance</legend>
+      <legend className="mb-2 text-sm font-semibold text-foreground">{labels.appearance}</legend>
       <div className="grid grid-cols-3 gap-1">
-        {options.map(({ value, label }) => (
+        {preferences.map((value) => (
           <label key={value} className="relative min-w-0 cursor-pointer">
             <input className="peer sr-only" type="radio" name={`${id}-appearance`} value={value} checked={theme.preference === value} onChange={() => theme.setPreference(value)} />
             <span className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border border-line px-2 py-2 text-xs font-medium text-secondary hover:bg-surface-hover peer-checked:border-line-brand-500 peer-checked:bg-surface-brand-50 peer-checked:text-ink-brand-700 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-line-brand-500">
-              <AppearanceIcon preference={value} />{label}
+              <AppearanceIcon preference={value} />{labels[value]}
               {theme.preference === value && <span aria-hidden="true" className="absolute right-1 top-0.5 text-[10px] font-bold">✓</span>}
             </span>
           </label>
         ))}
       </div>
-      <p className="mt-2 text-xs text-muted">System follows your device.{theme.saved ? " Your choice is remembered in this browser." : ""}</p>
-      {!theme.saved && <p role="status" className="mt-2 text-xs text-ink-amber-800">Not saved in this browser. Applied for this page only.</p>}
+      <p className="mt-2 text-xs text-muted">{labels.systemFollowsDevice}{theme.saved ? ` ${labels.choiceRemembered}` : ""}</p>
+      {!theme.saved && <p role="status" className="mt-2 text-xs text-ink-amber-800">{labels.choiceNotSaved}</p>}
     </fieldset>
   );
 
@@ -70,7 +78,7 @@ export function AppearanceSelector({ inline = false }: { inline?: boolean }) {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
     }}>
       {inline ? choices : <>
-        <button ref={trigger} type="button" aria-label={`Appearance: ${theme.preference}`} title="Appearance" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} className="inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-lg text-secondary hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand-500">
+        <button ref={trigger} type="button" aria-label={formatNavLabel(labels.appearanceCurrent, { choice: labels[theme.preference].toLocaleLowerCase(labels.dateLocale) })} title={labels.appearance} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} className="inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-lg text-secondary hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand-500">
           <AppearanceIcon preference={theme.preference} />
         </button>
         {open && <div className="absolute right-0 top-full z-[120] mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface p-3 shadow-lg">{choices}</div>}

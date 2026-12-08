@@ -6,6 +6,14 @@ export { MeavoThemeProvider, useMeavoTheme } from "./client/theme-provider";
 export { AppearanceSelector } from "./client/appearance-selector";
 export type { ThemePreference } from "./theme";
 export { isExternalHref, resolveProfileUrl } from "./gateway-url";
+export {
+  formatNavLabel,
+  formatNotificationTime,
+  MEAVO_NAV_LABELS,
+  resolveNavLabels,
+  type MeavoNavLabels,
+  type MeavoNavLocale,
+} from "./nav-labels";
 export type {
   MeavoAppKey,
   NavLink,
