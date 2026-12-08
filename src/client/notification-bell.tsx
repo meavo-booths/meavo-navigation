@@ -1,21 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { formatNavLabel, formatNotificationTime, resolveNavLabels, type MeavoNavLabels, type MeavoNavLocale } from "../nav-labels";
 import { parseNotificationFeed } from "../notification-feed";
 import type { NotificationFeed, NotificationItem, NotificationsState } from "../types";
 
 const POLL_INTERVAL_MS = 60_000;
-
-function relativeTime(iso: string): string {
-  const then = new Date(iso).getTime();
-  const diffMs = Date.now() - then;
-  const minutes = Math.floor(diffMs / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-}
 
 function BellIcon({ className }: { className?: string }) {
   return (
@@ -29,7 +17,18 @@ function BellIcon({ className }: { className?: string }) {
   );
 }
 
-export function NotificationBell({ notifications }: { notifications: NotificationsState }) {
+export function NotificationBell({
+  notifications,
+  locale,
+  labels: labelOverrides,
+}: {
+  notifications: NotificationsState;
+  /** Language of the bell's text. Defaults to English. */
+  locale?: MeavoNavLocale;
+  /** Replaces individual labels of the chosen `locale`. */
+  labels?: Partial<MeavoNavLabels>;
+}) {
+  const labels = resolveNavLabels(locale, labelOverrides);
   const [feed, setFeed] = useState<NotificationFeed>(notifications.initial);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -127,8 +126,8 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
         aria-haspopup="true"
         aria-label={
           feed.unreadCount > 0
-            ? `Notifications (${feed.unreadCount} unread)`
-            : "Notifications"
+            ? formatNavLabel(labels.notificationsUnread, { count: feed.unreadCount })
+            : labels.notifications
         }
         onClick={() => setOpen((value) => !value)}
       >
@@ -143,20 +142,20 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
       {open && (
         <div className="absolute right-0 top-full z-[100] mt-1 w-[20rem] max-w-[calc(100vw-1.5rem)] rounded-lg border border-line bg-surface shadow-lg sm:w-[22rem]">
           <div className="flex items-center justify-between border-b border-line-soft px-3 py-2">
-            <p className="text-sm font-semibold text-foreground">Notifications</p>
+            <p className="text-sm font-semibold text-foreground">{labels.notifications}</p>
             {feed.unreadCount > 0 && (
               <button
                 type="button"
                 className="text-xs font-medium text-ink-brand-700 hover:underline"
                 onClick={handleMarkAllRead}
               >
-                Mark all read
+                {labels.markAllRead}
               </button>
             )}
           </div>
           {feed.items.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muted">
-              You&apos;re all caught up.
+              {labels.allCaughtUp}
             </p>
           ) : (
             <ul className="max-h-[24rem] overflow-y-auto py-1">
@@ -181,7 +180,7 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
                       </span>
                       <span className="block text-xs text-secondary">{item.body}</span>
                       <span className="mt-0.5 block text-[11px] text-faint">
-                        {relativeTime(item.createdAt)}
+                        {formatNotificationTime(item.createdAt, labels)}
                       </span>
                     </span>
                   </button>

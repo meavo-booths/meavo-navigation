@@ -43,6 +43,16 @@ import { getAccessibleTools, resolveCurrentToolId } from "@meavo/navigation/serv
 
 Set `MEAVO_APP_KEY=gateway|hols|assembly|sales|mrp|factory|rp|clock|tasks` and `GATEWAY_URL=https://meavo.app` in each app.
 
+## Language
+
+The header's own text (Sign out, menus, notification bell, appearance selector, tool switcher) is English by default. A Bulgarian app passes `locale="bg"`:
+
+```tsx
+<MeavoNavBar locale="bg" /* … */ />
+```
+
+`labels` replaces single strings of the chosen locale, for example `labels={{ signOut: "Излез" }}`. Labels are plain strings, so a server layout can pass them. The built-in sets are `MEAVO_NAV_LABELS` (`en`, `bg`); `NotificationBell`, `AppearanceSelector` and `ToolSwitcher` take the same `locale` and `labels` props when used on their own.
+
 ## Notification bell
 
 `MeavoNavBar` shows the bell when it is given `notifications`. The bell reads a fresh feed once a minute on every page, so that read must be a plain GET route in the app, not a Server Action:

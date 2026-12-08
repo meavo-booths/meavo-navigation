@@ -31,6 +31,7 @@ src/
   types.ts               # MeavoAppKey, NavLink, ToolSwitcherOption/State
   constants.ts           # app labels, meavo.app host allowlist, key guard
   gateway-url.ts         # resolveGatewayUrl, isExternalHref
+  nav-labels.ts          # header UI text: English default, Bulgarian set, overrides
   client/
     meavo-nav-bar.tsx    # header: logo, links, user menu, mobile drawer
     tool-switcher.tsx    # dropdown listing accessible tools
