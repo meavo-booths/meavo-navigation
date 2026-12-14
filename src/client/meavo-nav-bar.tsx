@@ -121,6 +121,13 @@ export function MeavoNavBar({
   const gatewayUrl = toolSwitcher.options.find((option) => option.id === "gateway")?.url;
   const profileHref = gatewayUrl ? resolveProfileUrl(gatewayUrl) : null;
 
+  const bell = notifications && (
+    <NotificationBell
+      notifications={notifications}
+      profileHref={toolSwitcher.currentId === "gateway" ? "/profile" : profileHref ?? undefined}
+    />
+  );
+
   const logoClassName =
     "flex shrink-0 items-center rounded-md focus:outline-none focus:ring-2 focus:ring-line-brand-100";
   const logoImage = (
@@ -176,7 +183,7 @@ export function MeavoNavBar({
         </nav>
 
         <div className="hidden shrink-0 items-center gap-3 lg:flex">
-          {notifications && <NotificationBell notifications={notifications} />}
+          {bell}
           <AppearanceSelector />
           <UserProfileBlock
             profileHref={profileHref}
@@ -192,7 +199,7 @@ export function MeavoNavBar({
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
-          {notifications && <NotificationBell notifications={notifications} />}
+          {bell}
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-lg p-2 text-secondary hover:bg-surface-hover"
