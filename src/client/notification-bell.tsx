@@ -29,12 +29,23 @@ function BellIcon({ className }: { className?: string }) {
   );
 }
 
-export function NotificationBell({ notifications }: { notifications: NotificationsState }) {
+export function NotificationBell({
+  notifications,
+  profileHref = "/profile",
+}: {
+  notifications: NotificationsState;
+  profileHref?: string;
+}) {
   const [feed, setFeed] = useState<NotificationFeed>(notifications.initial);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const sourceRef = useRef({ url: notifications.refreshUrl, action: notifications.refresh });
   sourceRef.current = { url: notifications.refreshUrl, action: notifications.refresh };
+
+  // A server refresh after changing read status on the profile also updates the badge.
+  useEffect(() => {
+    setFeed(notifications.initial);
+  }, [notifications.initial]);
 
   const refresh = useCallback(async () => {
     try {
@@ -141,7 +152,7 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-[100] mt-1 w-[20rem] max-w-[calc(100vw-1.5rem)] rounded-lg border border-line bg-surface shadow-lg sm:w-[22rem]">
+        <div className="absolute -right-11 top-full z-[100] mt-1 w-[20rem] max-w-[calc(100vw-1.5rem)] lg:right-0 rounded-lg border border-line bg-surface shadow-lg sm:w-[22rem]">
           <div className="flex items-center justify-between border-b border-line-soft px-3 py-2">
             <p className="text-sm font-semibold text-foreground">Notifications</p>
             {feed.unreadCount > 0 && (
@@ -159,7 +170,7 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
               You&apos;re all caught up.
             </p>
           ) : (
-            <ul className="max-h-[24rem] overflow-y-auto py-1">
+            <ul className="max-h-[min(24rem,calc(100dvh-11rem))] overflow-y-auto overscroll-contain py-1">
               {feed.items.map((item) => (
                 <li key={item.id}>
                   <button
@@ -189,6 +200,13 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
               ))}
             </ul>
           )}
+          <a
+            href={`${profileHref}#notifications`}
+            onClick={() => setOpen(false)}
+            className="flex min-h-[44px] items-center justify-center gap-2 rounded-b-lg border-t border-line-soft px-3 py-2 text-sm font-medium text-ink-brand-700 hover:bg-surface-muted"
+          >
+            View all notifications <span aria-hidden>→</span>
+          </a>
         </div>
       )}
     </div>
